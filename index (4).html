@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoboCircuit Lab – Gamebots Week 14</title>
+<style>
+:root{--bg:#10243f;--card:#183257;--ink:#f4f1e8;--mut:#9fb4d4;--am:#ffb703;--cy:#5ce1e6;--co:#ff6b57}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px "Trebuchet MS",Verdana,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:8px 14px;background:#0b1a2e}
+h1{font-size:19px;margin:0;flex:1;min-width:180px}
+.xp{width:150px;height:12px;background:#2a456f;border-radius:9px;overflow:hidden}.xp i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--am));transition:width .4s}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px;padding:10px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:14px;padding:10px;margin-bottom:10px}
+h2{font-size:15px;margin:0 0 6px}
+button,select{font:inherit;border:0;border-radius:9px;padding:6px 10px;background:#2c4c7c;color:var(--ink);cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--am)}
+button.p{background:var(--am);color:#2b1c00;font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+svg#ws{width:100%;background:#0d2038;border-radius:10px;touch-action:none;display:block}
+.pin{fill:#d9e2f2;stroke:#0b1a2e;stroke-width:2;cursor:crosshair}.pin:hover,.pin.sel{fill:var(--am)}
+.t{fill:#fff;font:700 12px "Trebuchet MS",sans-serif;pointer-events:none}.pl{fill:#fff;font:10px "Trebuchet MS",sans-serif;pointer-events:none}
+.w{fill:none;stroke-width:4;stroke-linecap:round;cursor:pointer}
+.w.fl{stroke-dasharray:9 7;animation:fl .7s linear infinite}@keyframes fl{to{stroke-dashoffset:-16}}
+@media(prefers-reduced-motion:reduce){.w.fl{animation:none}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.chips button.on{background:#27406a;color:var(--mut)}
+.ms{list-style:none;padding:0;margin:0}.ms li{padding:5px 7px;border-radius:8px;margin-bottom:3px;background:#12294a}
+.ms li.cur{outline:2px solid var(--am)}.ms li.ok{background:#1d5a52}.ms small{color:var(--mut);display:block}
+.blk{background:#27406a;border-left:5px solid var(--cy);border-radius:8px;padding:5px 8px;margin-bottom:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.blk button{padding:2px 7px;margin-left:auto}.blk button+button{margin-left:0}
+canvas{width:100%;border-radius:10px;background:#0d2038;display:block}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--am);color:#2b1c00;font-weight:700;padding:10px 16px;border-radius:12px;display:none;max-width:90vw;z-index:9}
+.ph{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.ph span{flex:1;min-width:90px;padding:4px 6px;border-radius:7px;background:#12294a;font-size:12px}.ph span.on{background:var(--am);color:#2b1c00;font-weight:700}
+table{width:100%;border-collapse:collapse}td{padding:3px 5px;border-bottom:1px solid #2a456f}
+small.m{color:var(--mut)}
+#helper{margin-top:8px;background:#0d2038;border-radius:10px;padding:8px}
+.ln{padding:5px 8px;border-radius:7px;margin-top:4px;background:#12294a}.ln.ok{background:#1d5a52}.ln.bad{background:#5a2b2b}
+#rf{background:#12294a;border-radius:10px;padding:8px;margin-top:8px;border:2px solid transparent}#rf.bad{border-color:var(--co)}
+#rf ol{margin:4px 0 6px 18px;padding:0}#rf select,#rf input{width:100%;padding:9px;border-radius:8px;border:0;margin-top:4px;font:inherit}
+#tp input,#tp select{padding:6px;border-radius:8px;border:0;font:inherit}
+</style></head><body>
+<header><h1>🤖 RoboCircuit Lab <small class="m">Gamebots · Week 14</small></h1>
+<div>XP <b id="xpn">0</b></div><div class="xp"><i id="xpb"></i></div>
+<button id="tbtn">👩‍🏫 Teacher</button></header>
+
+<div id="tp" class="card" style="display:none;margin:10px">
+<div id="lg"><h2>🔒 Teacher login</h2><input id="pw" type="password" placeholder="Password" autocomplete="off"> <button class="p" id="pgo">Unlock</button> <span id="pe" style="color:#ff9d90"></span></div>
+<div id="tc" style="display:none"><h2>Teacher panel · 80 minute plan <small class="m">(timer is only a guide, nothing is locked)</small></h2>
+<div><b id="clock" style="font-size:22px">80:00</b> <button id="ts">Start</button> <button id="tr">Reset</button>
+<label><input type="checkbox" id="hon" checked> Allow hints (−20 XP each)</label> <button id="lc">Clear leaderboard</button> <button id="plock">🔒 Lock</button></div>
+<div class="ph" id="ph"></div><div id="ptip" class="m"></div>
+<h2 style="margin-top:10px">🏆 Class leaderboard</h2>
+<select id="lf"></select><table id="lb"></table>
+<div style="margin-top:8px"><input id="code" placeholder="Paste a student result code" style="width:240px"> <button id="cadd">Add result</button></div></div></div>
+
+<main>
+<section>
+<div class="card"><h2>🔌 Circuit bench</h2>
+<div class="chips" id="chips"></div>
+<svg id="ws" viewBox="0 0 600 340" aria-label="Circuit workspace"></svg>
+<small class="m">Add parts, drag to move. Click a pin, then another pin to make a wire. Click a wire to cut it. Double-click a part to remove it.</small></div>
+<div class="card"><h2>🎯 Missions</h2><ul class="ms" id="ms"></ul><div id="helper"></div>
+<button id="hint">💡 Hint</button> <span id="hintbox" class="m"></span></div>
+</section>
+<section>
+<div class="card"><h2>🧩 Code blocks <small class="m">(later blocks override earlier ones)</small></h2>
+<div class="chips"><button data-add="f">➡️ Forward</button><button data-add="l">↰ Left</button><button data-add="r">↱ Right</button><button data-add="if">❓ If obstacle</button></div>
+<div id="prog"></div></div>
+<div class="card"><h2>🏟️ Arena</h2><canvas id="cv" width="400" height="260"></canvas>
+<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+<button class="p" id="run">▶ Practice</button><button class="p" id="race">🏁 Race</button><button id="rst">↺ Reset</button>
+<label><input type="checkbox" id="loop"> Repeat</label></div>
+<div id="rf"><b>🏁 To enter the Race (all fields required)</b><ol><li>Choose your class section</li><li>Type your team name</li><li>Press the Race button</li></ol>
+<select id="sec"></select><input id="team" placeholder="Team name" maxlength="14"></div>
+<div id="msg" style="margin-top:6px;min-height:36px"></div></div>
+
+</section></main>
+<div id="toast"></div>
+
+<script>
+let FBX=null,CLOUD=null;
+const $=s=>document.querySelector(s);
+const C={
+uno:{n:'Arduino Uno',w:110,c:'#0e8a9c',r:['5V','GND','D5','D6','D7','D8','D9','D10','D13'],x:10,y:20},
+drv:{n:'Motor Driver',w:100,c:'#a23b72',l:['VIN','GND','IN1','IN2','IN3','IN4'],r:['OUT1','OUT2','OUT3','OUT4'],x:240,y:20},
+mL:{n:'Left Motor',w:80,c:'#c9731f',l:['P','N'],x:470,y:20},
+mR:{n:'Right Motor',w:80,c:'#c9731f',l:['P','N'],x:470,y:105},
+bat:{n:'Battery 9V',w:80,c:'#9a8a1d',r:['P','N'],x:10,y:250},
+us:{n:'Ultrasonic',w:90,c:'#3b6fc4',l:['VCC','GND','TRIG','ECHO'],x:240,y:225},
+led:{n:'LED',w:70,c:'#b04040',l:['A','K'],x:470,y:235}};
+const H=c=>34+Math.max((c.l||[]).length,(c.r||[]).length)*17;
+let placed={},wires=[],sel=null,blink=false,hints=0,hintsOn=true,prevDone=0,drag=null;
+let prog=[{k:'f',n:3}];
+const ws=$('#ws');
+function nets(){const p={};const f=x=>{if(p[x]===undefined)p[x]=x;return p[x]===x?x:(p[x]=f(p[x]))};wires.forEach(([a,b])=>{p[f(a)]=f(b)});return f}
+const cn=(f,a,b)=>f(a)===f(b);
+const has=(...i)=>i.every(x=>placed[x]);
+const nh=(f,pin,pre)=>wires.flat().some(q=>q.startsWith(pre)&&f(q)===f(pin));
+function md(f,m,o1,o2){if(!has(m,'drv'))return 0;if(cn(f,m+'.P',o1)&&cn(f,m+'.N',o2))return 1;if(cn(f,m+'.P',o2)&&cn(f,m+'.N',o1))return -1;return 0}
+const pwr=f=>has('bat','drv','uno')&&cn(f,'bat.P','drv.VIN')&&cn(f,'bat.N','drv.GND')&&cn(f,'uno.GND','drv.GND');
+function dirs(f){const lg=nh(f,'drv.IN1','uno.D')&&nh(f,'drv.IN2','uno.D'),rg=nh(f,'drv.IN3','uno.D')&&nh(f,'drv.IN4','uno.D'),p=pwr(f);
+return{L:p&&lg?md(f,'mL','drv.OUT1','drv.OUT2'):0,R:p&&rg?md(f,'mR','drv.OUT3','drv.OUT4'):0}}
+const eyes=f=>has('us','uno')&&cn(f,'us.VCC','uno.5V')&&cn(f,'us.GND','uno.GND')&&cn(f,'us.TRIG','uno.D7')&&cn(f,'us.ECHO','uno.D8');
+const S={x:30,y:130,a:0,run:false,t:0,crash:0,q:[],pc:0,cur:null,fin:false,race:false,escaped:false,raced:false};
+const M=[
+{t:'Blink the LED',d:'Wire the LED between pin D13 and GND.',ok:f=>has('uno','led')&&cn(f,'uno.D13','led.A')&&cn(f,'led.K','uno.GND'),h:'Add the Uno and the LED. Wire D13 to LED pin A, and LED pin K to Uno GND.'},
+{t:'Power the driver',d:'Battery to the driver, plus a shared ground with the Uno.',ok:f=>pwr(f),h:'Battery P to driver VIN, battery N to driver GND, and Uno GND to driver GND (common ground).'},
+{t:'Connect both motors',d:'Left motor on OUT1/OUT2, right motor on OUT3/OUT4.',ok:f=>md(f,'mL','drv.OUT1','drv.OUT2')!==0&&md(f,'mR','drv.OUT3','drv.OUT4')!==0,h:'Each motor has two pins, P and N. Wire them to the two outputs on its side of the driver.'},
+{t:'Wire the brain',d:'Uno pins to IN1–IN4 (try D5, D6, D9, D10).',ok:f=>has('uno','drv')&&[['D5','IN1'],['D6','IN2'],['D9','IN3'],['D10','IN4']].every(([u,d])=>cn(f,'uno.'+u,'drv.'+d)),h:'D5→IN1, D6→IN2, D9→IN3, D10→IN4. The driver reads these pins to spin the motors.'},
+{t:'Add the eyes',d:'Ultrasonic: VCC→5V, GND→GND, TRIG→D7, ECHO→D8.',ok:f=>eyes(f),h:'Four wires: VCC to 5V, GND to GND, TRIG to D7, ECHO to D8.'},
+{t:'Escape the wall',d:'Drive around the 3 barriers and the cone to reach the flag.',ok:()=>S.escaped,h:'Barriers block the straight road. Try: Forward ×2, Left, Forward ×3, Right, Forward ×3, Right, Forward ×3, Left, Forward ×6.'},
+{t:'Race day',d:'Enter a team name and finish a timed Race.',ok:()=>S.raced,h:'Fewer steps, fewer crashes and less time means a higher score. Crashes add 3 seconds in Race mode.'}];
+function pp(pid){const[i,p]=pid.split('.'),c=C[i],o=placed[i],sd=(c.l||[]).includes(p)?'l':'r',k=(sd==='l'?c.l:c.r).indexOf(p);return[o.x+(sd==='r'?c.w:0),o.y+34+k*17,sd==='r'?1:-1]}
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.i);toast.i=setTimeout(()=>t.style.display='none',2800)}
+function art(i,w,h){const r=(x,y,a,b,f,q=2)=>`<rect x="${x}" y="${y}" width="${a}" height="${b}" rx="${q}" fill="${f}"/>`,c=(x,y,q,f)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}"/>`;
+if(i==='uno')return r(w-10,24,10,h-30,'#1b1b1b',1)+r(8,h-52,36,32,'#c9ced4')+r(8,h-96,28,36,'#222')+r(48,70,34,16,'#1b1b1b')+c(60,h-30,6,'#d33')+`<text x="48" y="${h-60}" class="pl">UNO R3</text>`;
+if(i==='drv')return r(36,40,30,60,'#222')+[0,1,2,3,4,5].map(k=>r(36,46+k*9,30,3,'#888',0)).join('')+`<text x="${w/2}" y="${h-8}" text-anchor="middle" class="pl">L298N</text>`;
+if(i==='mL'||i==='mR')return r(26,28,30,34,'#f2c200')+r(56,34,18,22,'#9aa0a6')+c(41,45,6,'#b88b00');
+if(i==='bat')return r(14,26,44,34,'#1d3f8f')+c(26,26,4,'#ccc')+c(46,26,4,'#ccc')+`<text x="36" y="48" text-anchor="middle" class="t">9V</text>`;
+if(i==='us')return c(58,48,15,'#cfd4da')+c(58,48,9,'#555')+c(58,84,15,'#cfd4da')+c(58,84,9,'#555');
+return''}
+const W=[
+'The LED needs a path from a pin, through the LED, back to ground. This is a complete circuit.',
+'Motors need more power than the Uno can give. The battery powers the driver, and a shared ground lets the Uno and driver understand each other.',
+'The driver sends power to the motors. Each motor has two wires, P and N. Swapping them makes the motor spin backwards.',
+'These four wires let the Uno tell the driver which way each motor should spin.',
+'The ultrasonic sensor sends a sound pulse (TRIG) and listens for the echo (ECHO) to measure distance.'];
+const R5=[
+[['uno.D13','led.A','Uno D13 → LED A'],['led.K','uno.GND','LED K → Uno GND']],
+[['bat.P','drv.VIN','Battery P (+) → Driver VIN'],['bat.N','drv.GND','Battery N (−) → Driver GND'],['uno.GND','drv.GND','Uno GND → Driver GND']],
+[['mL.P','drv.OUT1','Left motor P → Driver OUT1'],['mL.N','drv.OUT2','Left motor N → Driver OUT2'],['mR.P','drv.OUT3','Right motor P → Driver OUT3'],['mR.N','drv.OUT4','Right motor N → Driver OUT4']],
+[['uno.D5','drv.IN1','Uno D5 → Driver IN1'],['uno.D6','drv.IN2','Uno D6 → Driver IN2'],['uno.D9','drv.IN3','Uno D9 → Driver IN3'],['uno.D10','drv.IN4','Uno D10 → Driver IN4']],
+[['us.VCC','uno.5V','Sensor VCC → Uno 5V'],['us.GND','uno.GND','Sensor GND → Uno GND'],['us.TRIG','uno.D7','Sensor TRIG → Uno D7'],['us.ECHO','uno.D8','Sensor ECHO → Uno D8']]];
+const PT=[['uno','led'],['bat','drv','uno'],['mL','mR','drv'],['uno','drv'],['us','uno']];
+const OUT={mL:['drv.OUT1','drv.OUT2'],mR:['drv.OUT3','drv.OUT4']};
+const nm=p=>{const[i,k]=p.split('.');return C[i].n+' '+k};
+function helper(f,cur){const el=$('#helper');
+if(cur<0){el.innerHTML='🏆 <b>All missions complete!</b> You built and programmed a robot.';return}
+if(cur===5){el.innerHTML='<b>Mission 6:</b> Use the 🧩 code blocks, then press ▶ Practice. Plan on the grid: one Forward step is about 1½ squares. Crashing costs nothing in practice, so experiment!';return}
+if(cur===6){el.innerHTML='<b>Last mission:</b> choose your section, type your team name, then press 🏁 Race.';return}
+let h=`<b>Your mission:</b> ${W[cur]}`;const miss=PT[cur].filter(i=>!placed[i]);
+if(miss.length)h+=`<div class="ln bad">➕ First add: <b>${miss.map(i=>C[i].n).join(', ')}</b> using the part buttons above the bench.</div>`;
+else{R5[cur].forEach(([a,b,t])=>{const ok=cur===2?OUT[a.split('.')[0]].some(o=>cn(f,a,o)):cn(f,a,b);let st='';
+if(!ok){const o=/GND|5V/.test(a)?[]:wires.flat().filter(q=>q!==a&&q!==b&&f(q)===f(a));st=o.length?` <b>⚠️ ${nm(a)} is connected to ${nm(o[0])}. Cut that wire and try again.</b>`:' ⬜ not wired yet'}
+h+=`<div class="ln ${ok?'ok':'bad'}">${ok?'✅':'🔌'} ${t}${st}</div>`});
+if(cur===2&&(md(f,'mL','drv.OUT1','drv.OUT2')<0||md(f,'mR','drv.OUT3','drv.OUT4')<0))h+='<div class="ln bad">⚠️ A motor is wired backwards (swapped P and N). It counts as done, but the robot will spin the wrong way. Swap those two wires.</div>'}
+el.innerHTML=h}
+function render(){
+const f=nets();let s='';
+wires.forEach(([a,b],i)=>{const p=pp(a),q=pp(b),dx=Math.max(40,Math.abs(q[0]-p[0])/2),live=cn(f,a,'bat.P')||cn(f,a,'uno.5V');
+s+=`<path data-w="${i}" class="w${live?' fl':''}" stroke="${/GND|\.N|\.K/.test(a+b)?'#8fa6d4':'#5ce1e6'}" d="M${p[0]} ${p[1]}C${p[0]+p[2]*dx} ${p[1]} ${q[0]+q[2]*dx} ${q[1]} ${q[0]} ${q[1]}"/>`});
+const on=has('uno','led')&&cn(f,'uno.D13','led.A')&&cn(f,'led.K','uno.GND')&&blink;
+Object.keys(placed).forEach(id=>{const c=C[id],o=placed[id],h=H(c);
+s+=`<g data-c="${id}" transform="translate(${o.x} ${o.y})" style="cursor:grab"><rect width="${c.w}" height="${h}" rx="10" fill="${c.c}"/>${art(id,c.w,h)}<text x="${c.w/2}" y="18" text-anchor="middle" class="t">${c.n}</text>`;
+if(id==='led')s+=`<circle cx="38" cy="${h-16}" r="14" fill="#ff3b3b" opacity="${on?.4:0}"/><circle cx="38" cy="${h-16}" r="8" fill="${on?'#ff5252':'#4a2a2a'}"/>`;
+['l','r'].forEach(sd=>(c[sd]||[]).forEach((p,i)=>{const pid=id+'.'+p,x=sd==='r'?c.w:0,y=34+i*17;
+s+=`<circle data-p="${pid}" cx="${x}" cy="${y}" r="6" class="pin${sel===pid?' sel':''}"/><text x="${sd==='r'?x-10:x+10}" y="${y+4}" text-anchor="${sd==='r'?'end':'start'}" class="pl">${p}</text>`}));
+s+='</g>'});
+ws.innerHTML=s;
+$('#chips').innerHTML=Object.keys(C).map(i=>`<button data-part="${i}" class="${placed[i]?'on':''}">${placed[i]?'✓ ':'+ '}${C[i].n}</button>`).join('');
+const done=M.map(m=>m.ok(f));const cur=done.indexOf(false);
+$('#ms').innerHTML=M.map((m,i)=>`<li class="${done[i]?'ok':i===cur?'cur':''}">${done[i]?'✅':i===cur?'👉':'⬜'} <b>${i+1}. ${m.t}</b><small>${m.d}</small></li>`).join('');
+helper(f,cur);const n=done.filter(Boolean).length,xp=Math.max(0,n*100-hints*20);
+$('#xpn').textContent=xp;$('#xpb').style.width=Math.min(100,xp/7)+'%';
+if(n>prevDone)toast(n===M.length?'🏆 All missions done – robot engineer!':'🎉 Mission '+n+' complete! +100 XP');
+prevDone=n;$('#hint').disabled=!hintsOn||cur<0}
+function pt(e){const r=ws.getBoundingClientRect();return[(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*340/r.height]}
+ws.addEventListener('pointerdown',e=>{const t=e.target;
+if(t.dataset.p){const p=t.dataset.p;if(!sel)sel=p;else{if(sel!==p){const k=wires.findIndex(w=>(w[0]===sel&&w[1]===p)||(w[0]===p&&w[1]===sel));k>=0?wires.splice(k,1):wires.push([sel,p])}sel=null}render();return}
+if(t.dataset.w){wires.splice(+t.dataset.w,1);render();return}
+const g=t.closest('[data-c]');if(g){const id=g.dataset.c,q=pt(e);drag={id,dx:q[0]-placed[id].x,dy:q[1]-placed[id].y}}else{sel=null;render()}});
+window.addEventListener('pointermove',e=>{if(!drag)return;const q=pt(e),c=C[drag.id];
+placed[drag.id]={x:Math.max(0,Math.min(600-c.w,q[0]-drag.dx)),y:Math.max(0,Math.min(340-H(c),q[1]-drag.dy))};render()});
+window.addEventListener('pointerup',()=>drag=null);
+ws.addEventListener('dblclick',e=>{const g=e.target.closest('[data-c]');if(g){const id=g.dataset.c;delete placed[id];wires=wires.filter(w=>!w.some(p=>p.startsWith(id+'.')));render()}});
+$('#chips').addEventListener('click',e=>{const i=e.target.dataset.part;if(i&&!placed[i]){placed[i]={x:C[i].x,y:C[i].y};render()}});
+$('#hint').onclick=()=>{const f=nets(),i=M.map(m=>m.ok(f)).indexOf(false);if(i<0)return;hints++;$('#hintbox').textContent='💡 '+M[i].h;render()};
+/* code blocks */
+function pui(){$('#prog').innerHTML=prog.map((b,i)=>{const o=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
+let h=b.k==='f'?`➡️ Forward × <select data-i="${i}" data-f="n">${o([1,2,3,4,5,6,7,8],b.n)}</select>`:b.k==='l'?'↰ Turn left 90°':b.k==='r'?'↱ Turn right 90°':
+`❓ If obstacle &lt; <select data-i="${i}" data-f="t">${o([20,30,40,60],b.t)}</select> cm → <select data-i="${i}" data-f="a"><option value="l" ${b.a==='l'?'selected':''}>Left</option><option value="r" ${b.a==='r'?'selected':''}>Right</option></select>`;
+return`<div class="blk">${h}<button data-u="${i}" title="Move up">↑</button><button data-x="${i}" title="Delete">✕</button></div>`}).join('')||'<small class="m">Add blocks above.</small>'}
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const k=b.dataset.add;prog.push(k==='f'?{k,n:1}:k==='if'?{k,t:30,a:'r'}:{k});pui()});
+$('#prog').addEventListener('click',e=>{const d=e.target.dataset;if(d.x!==undefined)prog.splice(+d.x,1);else if(d.u>0){const i=+d.u;[prog[i-1],prog[i]]=[prog[i],prog[i-1]]}else return;pui()});
+$('#prog').addEventListener('change',e=>{const d=e.target.dataset;if(d.f){const v=e.target.value;prog[+d.i][d.f]=d.f==='a'?v:+v}});
+/* arena */
+const OB=[[120,80,14,100],[230,0,14,110],[290,150,14,110],[330,96,18,18]],cv=$('#cv'),g=cv.getContext('2d'),R=11;
+const hit=(x,y,r)=>x<r||x>400-r||y<r||y>260-r||OB.some(([a,b,w,h])=>x>a-r&&x<a+w+r&&y>b-r&&y<b+h+r);
+function dist(){if(!S.eyes)return 999;const r=S.a*Math.PI/180;for(let d=R;d<220;d+=3)if(hit(S.x+Math.cos(r)*d,S.y+Math.sin(r)*d,0))return d-R;return 220}
+function prim(k){const{L,R}=S.D;return k==='f'?{tr:30*(L+R)/2,rot:45*(L-R)}:{tr:0,rot:(k==='r'?1:-1)*90*(L+R)/2}}
+function next(){if(!S.q.length){if(S.pc>=prog.length){if(!$('#loop').checked||!prog.length){S.fin=true;return null}S.pc=0}
+const b=prog[S.pc++];if(b.k==='f')for(let i=0;i<b.n;i++)S.q.push('f');else if(b.k==='if'){if(dist()<b.t)S.q.push(b.a)}else S.q.push(b.k);if(!S.q.length)return null}
+return prim(S.q.shift())}
+function reset(){Object.assign(S,{x:30,y:130,a:0,run:false,t:0,crash:0,q:[],pc:0,cur:null,fin:false});draw()}
+function start(race){const f=nets();S.D=dirs(f);S.eyes=eyes(f);
+if(!S.D.L&&!S.D.R){$('#msg').textContent='⚠️ Robot cannot move. Finish missions 2–4 first (power, motors, brain wires).';return}
+if(race){const bad=!$('#sec').value||!$('#team').value.trim();$('#rf').classList.toggle('bad',bad);if(bad){$('#msg').textContent='✏️ Before racing: choose your class section AND type your team name.';return}}
+reset();S.race=race;S.run=true;let w=[];
+if(S.D.L<0||S.D.R<0)w.push('A motor is reversed. Swap its P and N wires.');if(!S.eyes)w.push('No working ultrasonic sensor, so "If obstacle" will never trigger.');
+$('#msg').textContent=(race?'🏁 Racing! ':'▶ Running. ')+w.join(' ')}
+function end(win,why){S.run=false;S.cur=null;const sc=Math.max(0,Math.round(1000-S.t*10-S.crash*50));
+if(win){S.escaped=true;$('#msg').innerHTML=`🚩 Flag reached in ${S.t.toFixed(1)}s with ${S.crash} crash(es).${S.race?` Score <b>${sc}</b>. 📋 Show your teacher this code: <b>${CODE(sc)}</b>`:''}`;
+if(S.race){S.raced=true;addE({sec:$('#sec').value,n:$('#team').value.trim(),s:sc,t:S.t.toFixed(1)});lb()}}
+else $('#msg').textContent=why||'Program ended before the flag. Edit your blocks and try again.';render()}
+function step(dt){S.t+=dt;if(S.t>60)return end(false,'⏰ Time is up.');
+if(!S.cur){const p=next();if(p)S.cur={...p,pr:0};else if(S.fin)return end(false)}
+const c=S.cur;if(!c)return;const k=Math.min(dt/.45,1-c.pr);c.pr+=k;const x0=S.x,y0=S.y;
+S.a+=c.rot*k;const r=S.a*Math.PI/180;S.x+=Math.cos(r)*c.tr*k;S.y+=Math.sin(r)*c.tr*k;
+if(hit(S.x,S.y,R)){S.x=x0;S.y=y0;S.crash++;if(S.race)S.t+=3;S.cur=null;if(S.crash>=6)return end(false,'💥 Too many crashes.')}
+else if(c.pr>=.999)S.cur=null;
+if(Math.hypot(S.x-365,S.y-130)<24)end(true)}
+function draw(){g.fillStyle='#4b5059';g.fillRect(0,0,400,260);
+g.strokeStyle='#ffffff66';g.lineWidth=3;g.setLineDash([14,12]);g.beginPath();g.moveTo(60,130);g.lineTo(350,130);g.stroke();g.setLineDash([]);
+g.fillStyle='#2f8f5b';g.fillRect(4,104,52,52);g.fillStyle='#fff';g.font='bold 10px sans-serif';g.fillText('START',16,162);
+for(let i=0;i<6;i++)for(let j=0;j<2;j++){g.fillStyle=(i+j)%2?'#111':'#fff';g.fillRect(354+j*9,100+i*10,9,10)}
+OB.forEach(([a,b,w,h],i)=>{if(i<3){g.save();g.beginPath();g.rect(a,b,w,h);g.clip();g.fillStyle='#ff7a1a';g.fillRect(a,b,w,h);g.strokeStyle='#fff';g.lineWidth=5;for(let k=0;k<w+h;k+=14){g.beginPath();g.moveTo(a,b+k);g.lineTo(a+w,b+k-w);g.stroke()}g.restore()}
+else{g.fillStyle='#ff7a1a';g.beginPath();g.moveTo(a+9,b);g.lineTo(a+w,b+h);g.lineTo(a,b+h);g.fill();g.fillStyle='#fff';g.fillRect(a+4,b+9,10,3)}});
+g.font='26px sans-serif';g.fillText('🚩',372,122);
+if(S.eyes&&S.run){const r=S.a*Math.PI/180,d=dist();g.strokeStyle='#5ce1e6';g.lineWidth=2;g.beginPath();g.moveTo(S.x,S.y);g.lineTo(S.x+Math.cos(r)*(d+R),S.y+Math.sin(r)*(d+R));g.stroke()}
+g.save();g.translate(S.x,S.y);g.rotate(S.a*Math.PI/180);
+g.fillStyle='#111';g.fillRect(-8,-15,16,6);g.fillRect(-8,9,16,6);g.fillStyle='#999';g.fillRect(-3,-14,6,4);g.fillRect(-3,10,6,4);
+g.fillStyle='#ffd23f';g.beginPath();g.roundRect(-13,-10,26,20,4);g.fill();
+g.fillStyle='#0e8a9c';g.fillRect(-9,-6,15,12);g.fillStyle='#111';g.fillRect(-5,-2,6,4);g.fillStyle='#555';g.beginPath();g.arc(-11,0,2.5,0,7);g.fill();
+g.fillStyle='#3b6fc4';g.fillRect(11,-9,4,18);g.fillStyle='#cfd4da';g.beginPath();g.arc(14,-4,2.6,0,7);g.arc(14,4,2.6,0,7);g.fill();g.restore();
+g.fillStyle='#000a';g.fillRect(4,4,110,18);g.fillStyle='#fff';g.font='bold 12px sans-serif';g.fillText('⏱ '+S.t.toFixed(1)+'s   💥 '+S.crash,10,17)}
+const SEC=['8A','8B','8C','8E','8F','8G','8H','8I','8J','8K','8L'];
+$('#sec').innerHTML='<option value="">Select section…</option>'+SEC.map(x=>`<option>${x}</option>`).join('');
+$('#lf').innerHTML='<option value="">All sections</option>'+SEC.map(x=>`<option>${x}</option>`).join('');
+const rd=()=>{if(FBX)return CLOUD||[];try{return JSON.parse(localStorage.getItem('rcl')||'[]')}catch(_){return[]}};
+function addE(e){if(FBX){FBX.add(e).then(()=>{$('#msg').innerHTML+=' ✅ Score sent to your teacher.'}).catch(()=>{$('#msg').innerHTML+=' ⚠️ Could not send. Show your teacher the code.'});return}
+try{const l=rd();l.push(e);l.sort((a,b)=>b.s-a.s);localStorage.setItem('rcl',JSON.stringify(l.slice(0,60)))}catch(_){}}
+const CODE=sc=>`${$('#sec').value}|${$('#team').value.trim().replace(/[|<>&]/g,'')}|${sc}|${S.t.toFixed(1)}`;
+function lb(){const v=$('#lf').value,l=rd().filter(r=>!v||r.sec===v);$('#lb').innerHTML=l.length?'<tr><td></td><td>Section</td><td>Team</td><td>Time</td><td>Score</td></tr>'+l.map((r,i)=>`<tr><td>${i+1}</td><td>${r.sec}</td><td>${String(r.n).replace(/[<>&]/g,'')}</td><td>${r.t}s</td><td><b>${r.s}</b></td></tr>`).join(''):'<tr><td><small class="m">No race results yet.</small></td></tr>'}
+let last=0;function tick(ts){const dt=Math.min((ts-last)/1000,.05);last=ts;if(S.run)step(dt);draw();requestAnimationFrame(tick)}
+$('#run').onclick=()=>start(false);$('#race').onclick=()=>start(true);$('#rst').onclick=()=>{reset();$('#msg').textContent=''};
+setInterval(()=>{blink=!blink;if(!drag)render()},500);
+/* teacher */
+const PH=[[10,'🔥 Warm-up','Ask: what makes a motor spin? Why can\'t a pin power it alone? Predict, then build.'],[30,'🔧 Build (missions 1–5)','Pairs wire the robot. Walk around and ask "where does the current go?"'],[15,'💻 Code blocks','Mission 6: escape the wall. Compare solutions between pairs.'],[15,'🏁 Race','Teams enter names and record Race scores. Debug crashes together.'],[10,'🎤 Wrap-up','Exit ticket: why use a motor driver? Why share a common GND?']];
+let tt=4800,run=false;
+$('#ph').innerHTML=PH.map((p,i)=>`<span id="p${i}">${p[1]} (${p[0]}m)</span>`).join('');
+function clk(){const m=Math.floor(tt/60),s=tt%60;$('#clock').textContent=m+':'+String(s).padStart(2,'0');let e=(4800-tt)/60,a=0,c=0;PH.forEach((p,i)=>{if(e>=a)c=i;a+=p[0]});PH.forEach((_,i)=>$('#p'+i).className=i===c?'on':'');$('#ptip').textContent=PH[c][2]}
+setInterval(()=>{if(run&&tt>0){tt--;clk()}},1000);
+$('#ts').onclick=()=>{run=!run;$('#ts').textContent=run?'Pause':'Start'};
+$('#tr').onclick=()=>{tt=4800;run=false;$('#ts').textContent='Start';clk()};
+const HASH='efb0800aa3fcde4012f1dcffdd1946fed7a9e0a2039a9bba19ea9be163cf8c7d';let auth=false;
+const sha=async x=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+function tshow(){$('#lg').style.display=auth?'none':'block';$('#tc').style.display=auth?'block':'none';lb()}
+$('#tbtn').onclick=()=>{const p=$('#tp');p.style.display=p.style.display==='none'?'block':'none';tshow()};
+$('#pgo').onclick=async()=>{const p=$('#pw').value;$('#pw').value='';
+if(FBX){try{await FBX.login(p);$('#pe').textContent=''}catch(_){$('#pe').textContent='Wrong password'}return}
+try{auth=(await sha(p))===HASH}catch(_){auth=false}$('#pe').textContent=auth?'':'Wrong password';tshow()};
+$('#pw').onkeydown=e=>{if(e.key==='Enter')$('#pgo').click()};
+$('#plock').onclick=()=>{if(FBX)FBX.logout();auth=false;$('#tp').style.display='none';tshow()};
+$('#lf').onchange=lb;
+$('#cadd').onclick=()=>{const[a,b,c,d]=$('#code').value.split('|');if(SEC.includes(a)&&b&&+c>=0&&d){addE({sec:a,n:b,s:+c,t:d});$('#code').value='';lb()}else alert('Code looks wrong. It should look like 8A|TeamName|820|22.4')};
+$('#hon').onchange=e=>{hintsOn=e.target.checked;render()};
+$('#lc').onclick=async()=>{if(FBX){try{await FBX.clear()}catch(_){}}else{try{localStorage.removeItem('rcl')}catch(_){}}lb()};
+clk();pui();lb();render();requestAnimationFrame(tick);
+window.addEventListener('fbready',()=>{FBX=window.FB||null;if(FBX)FBX.onAuth(u=>{auth=!!u;if(u)FBX.watch(l=>{CLOUD=l;lb()});else CLOUD=null;tshow()})});
+</script>
+<script type="module" src="js/firebase.js"></script></body></html>
