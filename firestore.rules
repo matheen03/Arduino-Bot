@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /races/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['sec','n','s','t','at'])
+        && request.resource.data.sec in ['8A','8B','8C','8E','8F','8G','8H','8I','8J','8K','8L']
+        && request.resource.data.n is string && request.resource.data.n.size() <= 14
+        && request.resource.data.s is number && request.resource.data.s >= 0 && request.resource.data.s <= 1000;
+      allow read, delete: if request.auth != null;
+    }
+  }
+}
