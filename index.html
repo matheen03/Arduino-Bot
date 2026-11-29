@@ -30,13 +30,58 @@ svg#ws{width:100%;background:#0d2038;border-radius:10px;touch-action:none;displa
 canvas{width:100%;border-radius:10px;background:#0d2038;display:block}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--am);color:#2b1c00;font-weight:700;padding:10px 16px;border-radius:12px;display:none;max-width:90vw;z-index:9}
 .ph{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.ph span{flex:1;min-width:90px;padding:4px 6px;border-radius:7px;background:#12294a;font-size:12px}.ph span.on{background:var(--am);color:#2b1c00;font-weight:700}
-table{width:100%;border-collapse:collapse}td{padding:3px 5px;border-bottom:1px solid #2a456f}
+table{width:100%;border-collapse:collapse}td,th{padding:4px 6px;border-bottom:1px solid #2a456f;text-align:left}
 small.m{color:var(--mut)}
 #helper{margin-top:8px;background:#0d2038;border-radius:10px;padding:8px}
 .ln{padding:5px 8px;border-radius:7px;margin-top:4px;background:#12294a}.ln.ok{background:#1d5a52}.ln.bad{background:#5a2b2b}
 #rf{background:#12294a;border-radius:10px;padding:8px;margin-top:8px;border:2px solid transparent}#rf.bad{border-color:var(--co)}
 #rf ol{margin:4px 0 6px 18px;padding:0}#rf select,#rf input{width:100%;padding:9px;border-radius:8px;border:0;margin-top:4px;font:inherit}
 #tp input,#tp select{padding:6px;border-radius:8px;border:0;font:inherit}
+
+/* Interactive Student Leaderboard Overlay (Teacher Screen) */
+.lb-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+#lview{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at top,#1b3b68,#0b1a2e 75%);color:var(--ink);display:none;overflow-y:auto;padding:20px}
+.lv-wrap{max-width:1040px;margin:0 auto}
+.lv-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.lv-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lv-title h2{font-size:26px;margin:0}
+.lv-badge{font-size:12px;padding:4px 10px;border-radius:99px;background:#12294a;color:var(--cy);font-weight:700}
+.lv-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lv-ctrl label{display:flex;align-items:center;gap:5px;background:#183257;padding:6px 10px;border-radius:9px;cursor:pointer;font-size:14px}
+.lv-tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.lv-tab{padding:7px 13px;border-radius:99px;background:#183257;color:var(--ink);font-weight:700;font-size:14px;border:2px solid transparent;transition:transform .15s,background .15s}
+.lv-tab:hover{transform:translateY(-1px);background:#234678}
+.lv-tab.on{background:var(--am);color:#2b1c00}
+.lv-tab.empty{opacity:.55}
+.lv-tab span{font-weight:400;font-size:12px;opacity:.85;margin-left:3px}
+.lv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.lv-stat{background:#152d4f;border:1px solid #2a456f;border-radius:12px;padding:10px 14px}
+.lv-stat small{display:block;color:var(--mut);font-size:12px}
+.lv-stat b{font-size:22px;color:var(--cy)}
+.lv-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;margin-bottom:18px}
+@media(max-width:700px){.lv-podium{grid-template-columns:1fr}}
+.pod{background:linear-gradient(180deg,#214273,#152d4f);border:2px solid #2f548c;border-radius:16px;padding:16px 14px;text-align:center;cursor:pointer;transition:transform .2s,border-color .2s}
+.pod:hover{transform:translateY(-3px)}
+.pod.r1{order:2;border-color:var(--am);background:linear-gradient(180deg,#3a3720,#1a3356);padding:22px 14px;box-shadow:0 8px 26px rgba(255,183,3,.2)}
+.pod.r2{order:1;border-color:#c9d6e8}
+.pod.r3{order:3;border-color:#cd7f32}
+@media(max-width:700px){.pod.r1,.pod.r2,.pod.r3{order:0}}
+.pod.hi{outline:3px solid var(--cy)}
+.pod-medal{font-size:34px;line-height:1.1}
+.pod-name{font-size:22px;font-weight:700;margin:6px 0 4px;word-break:break-word}
+.pod-sec{display:inline-block;background:#0d2038;color:var(--cy);padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+.pod-score{font-size:28px;font-weight:700;color:var(--am);margin-top:8px}
+.pod-time{font-size:14px;color:var(--mut)}
+.lv-card{background:#152d4f;border-radius:14px;padding:12px;border:1px solid #2a456f}
+.lv-tbl{width:100%;border-collapse:collapse;font-size:17px}
+.lv-tbl th{color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.5px;padding:8px 10px}
+.lv-tbl td{padding:10px;border-bottom:1px solid #24406a}
+.lv-tbl tr.row{cursor:pointer;transition:background .15s}
+.lv-tbl tr.row:hover{background:#1d3b66}
+.lv-tbl tr.hi{background:#1d5a52}
+.lv-sec-pill{background:#0d2038;color:var(--cy);padding:3px 9px;border-radius:99px;font-size:13px;font-weight:700}
+.lv-empty{text-align:center;padding:40px 16px;color:var(--mut);font-size:18px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60;display:none}
 </style></head><body>
 <header><h1>🤖 RoboCircuit Lab <small class="m">Gamebots · Week 14</small></h1>
 <div>XP <b id="xpn">0</b></div><div class="xp"><i id="xpb"></i></div>
@@ -44,13 +89,36 @@ small.m{color:var(--mut)}
 
 <div id="tp" class="card" style="display:none;margin:10px">
 <div id="lg"><h2>🔒 Teacher login</h2><input id="pw" type="password" placeholder="Password" autocomplete="off"> <button class="p" id="pgo">Unlock</button> <span id="pe" style="color:#ff9d90"></span></div>
-<div id="tc" style="display:none"><h2>Teacher panel · 80 minute plan <small class="m">(timer is only a guide, nothing is locked)</small></h2>
-<div><b id="clock" style="font-size:22px">80:00</b> <button id="ts">Start</button> <button id="tr">Reset</button>
+<div id="tc" style="display:none"><h2>Teacher panel · <span id="tplan">80</span> minute plan <small class="m">(timer is only a guide, nothing is locked)</small></h2>
+<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b id="clock" style="font-size:22px;cursor:pointer;border-bottom:1px dashed var(--mut)" title="Click to edit time (MM:SS or minutes)">80:00</b><input id="cedit" style="display:none;width:78px;font-size:20px;font-weight:700" aria-label="Edit timer">
+<button id="tm1" title="Subtract 1 minute">−1m</button><button id="tp1" title="Add 1 minute">+1m</button>
+<button id="ts">Start</button> <button id="tr">Reset</button>
+<label style="font-size:13px">Plan <input id="tmin" type="number" min="1" max="180" value="80" style="width:56px">m</label> <button id="tset">Set</button>
 <label><input type="checkbox" id="hon" checked> Allow hints (−20 XP each)</label> <button id="lc">Clear leaderboard</button> <button id="plock">🔒 Lock</button></div>
 <div class="ph" id="ph"></div><div id="ptip" class="m"></div>
 <h2 style="margin-top:10px">🏆 Class leaderboard</h2>
-<select id="lf"></select><table id="lb"></table>
+<div class="lb-bar"><select id="lf"></select>
+<button class="p" id="lshow">📺 Show to Students</button></div>
+<table id="lb"></table>
 <div style="margin-top:8px"><input id="code" placeholder="Paste a student result code" style="width:240px"> <button id="cadd">Add result</button></div></div></div>
+
+<div id="lview" aria-modal="true" role="dialog" aria-label="Class Leaderboard">
+<canvas id="confetti"></canvas>
+<div class="lv-wrap">
+<div class="lv-top">
+<div class="lv-title"><h2>🏆 <span id="lv-heading">Class Leaderboard</span></h2><span id="lv-live" class="lv-badge"></span></div>
+<div class="lv-ctrl">
+<select id="lv-sort" aria-label="Sort by"><option value="score">Sort: Highest Score</option><option value="time">Sort: Fastest Time</option></select>
+<label><input type="checkbox" id="lv-best" checked> Best run per team</label>
+<button id="lv-boom">🎉 Celebrate</button>
+<button id="lv-fs">⛶ Fullscreen</button>
+<button class="p" id="lv-close">✕ Back</button>
+</div></div>
+<div class="lv-tabs" id="lv-tabs"></div>
+<div class="lv-stats" id="lv-stats"></div>
+<div class="lv-podium" id="lv-podium"></div>
+<div class="lv-card"><table class="lv-tbl" id="lv-tbl"></table></div>
+</div></div>
 
 <main>
 <section>
@@ -79,6 +147,7 @@ small.m{color:var(--mut)}
 <script>
 let FBX=null,CLOUD=null;
 const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const C={
 uno:{n:'Arduino Uno',w:110,c:'#0e8a9c',r:['5V','GND','D5','D6','D7','D8','D9','D10','D13'],x:10,y:20},
 drv:{n:'Motor Driver',w:100,c:'#a23b72',l:['VIN','GND','IN1','IN2','IN3','IN4'],r:['OUT1','OUT2','OUT3','OUT4'],x:240,y:20},
@@ -229,21 +298,80 @@ const rd=()=>{if(FBX)return CLOUD||[];try{return JSON.parse(localStorage.getItem
 function addE(e){if(FBX){FBX.add(e).then(()=>{$('#msg').innerHTML+=' ✅ Score sent to your teacher.'}).catch(()=>{$('#msg').innerHTML+=' ⚠️ Could not send. Show your teacher the code.'});return}
 try{const l=rd();l.push(e);l.sort((a,b)=>b.s-a.s);localStorage.setItem('rcl',JSON.stringify(l.slice(0,60)))}catch(_){}}
 const CODE=sc=>`${$('#sec').value}|${$('#team').value.trim().replace(/[|<>&]/g,'')}|${sc}|${S.t.toFixed(1)}`;
-function lb(){const v=$('#lf').value,l=rd().filter(r=>!v||r.sec===v);$('#lb').innerHTML=l.length?'<tr><td></td><td>Section</td><td>Team</td><td>Time</td><td>Score</td></tr>'+l.map((r,i)=>`<tr><td>${i+1}</td><td>${r.sec}</td><td>${String(r.n).replace(/[<>&]/g,'')}</td><td>${r.t}s</td><td><b>${r.s}</b></td></tr>`).join(''):'<tr><td><small class="m">No race results yet.</small></td></tr>'}
+let lvPin=null;
+function lbRows(raw,secFilter,sortBy,bestOnly){
+let list=raw.filter(r=>!secFilter||r.sec===secFilter);
+if(bestOnly){
+const best=new Map();
+list.forEach(r=>{
+const key=r.sec+'|'+String(r.n).trim().toLowerCase();
+const cur=best.get(key);
+const better=!cur||(sortBy==='time'?(+r.t<+cur.t||(+r.t===+cur.t&&r.s>cur.s)):(r.s>cur.s||(r.s===cur.s&&+r.t<+cur.t)));
+if(better)best.set(key,r);
+});
+list=[...best.values()];
+}
+return list.sort((a,b)=>sortBy==='time'?(+a.t-+b.t)||(b.s-a.s):(b.s-a.s)||(+a.t-+b.t));
+}
+function renderStudentLB(){
+if($('#lview').style.display!=='block')return;
+const raw=rd(),v=$('#lf').value,sortBy=$('#lv-sort').value,bestOnly=$('#lv-best').checked;
+$('#lv-heading').textContent=v?`Section ${v} Leaderboard`:'All Sections Leaderboard';
+$('#lv-live').textContent=FBX?'🟢 Live Sync':'💾 Local Mode';
+const counts={};SEC.forEach(x=>counts[x]=0);raw.forEach(r=>{if(counts[r.sec]!==undefined)counts[r.sec]++});
+const tab=(val,label,cnt)=>`<button class="lv-tab${v===val?' on':''}${cnt===0&&val?' empty':''}" data-sec="${esc(val)}">${esc(label)}<span>(${cnt})</span></button>`;
+$('#lv-tabs').innerHTML=tab('','All',raw.length)+SEC.map(x=>tab(x,x,counts[x])).join('');
+const list=lbRows(raw,v,sortBy,bestOnly);
+const totalRuns=raw.filter(r=>!v||r.sec===v).length;
+const bestScore=list.length?Math.max(...list.map(r=>+r.s)):null;
+const fastTime=list.length?Math.min(...list.map(r=>+r.t)):null;
+$('#lv-stats').innerHTML=[
+['Teams',list.length],
+['Total Races',totalRuns],
+['Top Score',bestScore!==null?bestScore:'—'],
+['Fastest Time',fastTime!==null?fastTime.toFixed(1)+'s':'—']
+].map(([k,val])=>`<div class="lv-stat"><small>${k}</small><b>${val}</b></div>`).join('');
+const medals=['🥇','🥈','🥉'];
+const pod=list.slice(0,3);
+$('#lv-podium').innerHTML=pod.map((r,i)=>{
+const key=r.sec+'|'+r.n;
+return`<div class="pod r${i+1}${lvPin===key?' hi':''}" data-pin="${esc(key)}"><div class="pod-medal">${medals[i]}</div><div class="pod-name">${esc(r.n)}</div><span class="pod-sec">${esc(r.sec)}</span><div class="pod-score">${r.s} pts</div><div class="pod-time">⏱ ${esc(r.t)}s</div></div>`;
+}).join('');
+const rest=list.slice(3);
+if(!list.length){
+$('#lv-tbl').innerHTML=`<tr><td class="lv-empty">No race results yet${v?' for section '+esc(v):''}. Finish a Race to appear here! 🏁</td></tr>`;
+}else if(!rest.length){
+$('#lv-tbl').innerHTML='';
+}else{
+$('#lv-tbl').innerHTML='<tr><th>#</th><th>Section</th><th>Team</th><th>Time</th><th>Score</th></tr>'+rest.map((r,i)=>{
+const key=r.sec+'|'+r.n;
+return`<tr class="row${lvPin===key?' hi':''}" data-pin="${esc(key)}"><td><b>${i+4}</b></td><td><span class="lv-sec-pill">${esc(r.sec)}</span></td><td><b>${esc(r.n)}</b></td><td>${esc(r.t)}s</td><td><b>${r.s}</b></td></tr>`;
+}).join('');
+}
+}
+function lb(){const v=$('#lf').value,l=lbRows(rd(),v,'score',false);$('#lb').innerHTML=l.length?'<tr><td></td><td>Section</td><td>Team</td><td>Time</td><td>Score</td></tr>'+l.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.sec)}</td><td>${esc(r.n)}</td><td>${esc(r.t)}s</td><td><b>${r.s}</b></td></tr>`).join(''):'<tr><td><small class="m">No race results yet.</small></td></tr>';renderStudentLB()}
 let last=0;function tick(ts){const dt=Math.min((ts-last)/1000,.05);last=ts;if(S.run)step(dt);draw();requestAnimationFrame(tick)}
 $('#run').onclick=()=>start(false);$('#race').onclick=()=>start(true);$('#rst').onclick=()=>{reset();$('#msg').textContent=''};
 setInterval(()=>{blink=!blink;if(!drag)render()},500);
 /* teacher */
 const PH=[[10,'🔥 Warm-up','Ask: what makes a motor spin? Why can\'t a pin power it alone? Predict, then build.'],[30,'🔧 Build (missions 1–5)','Pairs wire the robot. Walk around and ask "where does the current go?"'],[15,'💻 Code blocks','Mission 6: escape the wall. Compare solutions between pairs.'],[15,'🏁 Race','Teams enter names and record Race scores. Debug crashes together.'],[10,'🎤 Wrap-up','Exit ticket: why use a motor driver? Why share a common GND?']];
-let tt=4800,run=false;
+let totalSec=4800,tt=4800,run=false;
 $('#ph').innerHTML=PH.map((p,i)=>`<span id="p${i}">${p[1]} (${p[0]}m)</span>`).join('');
-function clk(){const m=Math.floor(tt/60),s=tt%60;$('#clock').textContent=m+':'+String(s).padStart(2,'0');let e=(4800-tt)/60,a=0,c=0;PH.forEach((p,i)=>{if(e>=a)c=i;a+=p[0]});PH.forEach((_,i)=>$('#p'+i).className=i===c?'on':'');$('#ptip').textContent=PH[c][2]}
+function clk(){const m=Math.floor(tt/60),s=tt%60;$('#clock').textContent=m+':'+String(s).padStart(2,'0');let e=totalSec?(totalSec-tt)/totalSec*80:0,a=0,c=0;PH.forEach((p,i)=>{if(e>=a)c=i;a+=p[0]});PH.forEach((_,i)=>$('#p'+i).className=i===c?'on':'');$('#ptip').textContent=PH[c][2]}
 setInterval(()=>{if(run&&tt>0){tt--;clk()}},1000);
 $('#ts').onclick=()=>{run=!run;$('#ts').textContent=run?'Pause':'Start'};
-$('#tr').onclick=()=>{tt=4800;run=false;$('#ts').textContent='Start';clk()};
+$('#tr').onclick=()=>{tt=totalSec;run=false;$('#ts').textContent='Start';clk()};
+$('#tm1').onclick=()=>{tt=Math.max(0,tt-60);clk()};
+$('#tp1').onclick=()=>{tt+=60;if(tt>totalSec)totalSec=tt;clk()};
+function applyPlan(){const mins=Math.max(1,Math.min(180,Math.round(+$('#tmin').value||80)));$('#tmin').value=mins;$('#tplan').textContent=mins;totalSec=mins*60;tt=totalSec;run=false;$('#ts').textContent='Start';clk()}
+$('#tset').onclick=applyPlan;$('#tmin').onkeydown=e=>{if(e.key==='Enter')applyPlan()};
+$('#clock').onclick=()=>{$('#cedit').value=$('#clock').textContent;$('#clock').style.display='none';$('#cedit').style.display='inline-block';$('#cedit').focus();$('#cedit').select()};
+function commitClock(save){if($('#cedit').style.display==='none')return;if(save){const v=$('#cedit').value.trim();let sec=null;if(/^\d+:\d{1,2}$/.test(v)){const[m,s]=v.split(':').map(Number);if(s<60)sec=m*60+s}else if(/^\d+(\.\d+)?$/.test(v)){sec=Math.round(+v*60)}if(sec!==null&&sec>=0){tt=sec;if(tt>totalSec)totalSec=tt;clk()}}$('#cedit').style.display='none';$('#clock').style.display='inline'}
+$('#cedit').onblur=()=>commitClock(true);
+$('#cedit').onkeydown=e=>{if(e.key==='Enter'){$('#cedit').blur()}else if(e.key==='Escape'){commitClock(false)}};
 const HASH='efb0800aa3fcde4012f1dcffdd1946fed7a9e0a2039a9bba19ea9be163cf8c7d';let auth=false;
 const sha=async x=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-function tshow(){$('#lg').style.display=auth?'none':'block';$('#tc').style.display=auth?'block':'none';lb()}
+function tshow(){$('#lg').style.display=auth?'none':'block';$('#tc').style.display=auth?'block':'none';if(!auth)$('#lview').style.display='none';lb()}
 $('#tbtn').onclick=()=>{const p=$('#tp');p.style.display=p.style.display==='none'?'block':'none';tshow()};
 $('#pgo').onclick=async()=>{const p=$('#pw').value;$('#pw').value='';
 if(FBX){try{await FBX.login(p);$('#pe').textContent=''}catch(_){$('#pe').textContent='Wrong password'}return}
@@ -251,6 +379,28 @@ try{auth=(await sha(p))===HASH}catch(_){auth=false}$('#pe').textContent=auth?'':
 $('#pw').onkeydown=e=>{if(e.key==='Enter')$('#pgo').click()};
 $('#plock').onclick=()=>{if(FBX)FBX.logout();auth=false;$('#tp').style.display='none';tshow()};
 $('#lf').onchange=lb;
+$('#lshow').onclick=()=>{if(!auth)return;$('#lview').style.display='block';renderStudentLB()};
+$('#lv-close').onclick=()=>{$('#lview').style.display='none';if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{})};
+$('#lv-fs').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});else $('#lview').requestFullscreen?.().catch(()=>{})};
+$('#lv-sort').onchange=renderStudentLB;
+$('#lv-best').onchange=renderStudentLB;
+$('#lv-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;$('#lf').value=b.dataset.sec;lb()});
+$('#lview').addEventListener('click',e=>{const p=e.target.closest('[data-pin]');if(!p)return;const k=p.dataset.pin;lvPin=lvPin===k?null:k;renderStudentLB()});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#lview').style.display==='block')$('#lv-close').click()});
+function celebrate(){
+const cv=$('#confetti'),ctx=cv.getContext('2d');
+cv.width=window.innerWidth;cv.height=window.innerHeight;cv.style.display='block';
+const cols=['#ffb703','#5ce1e6','#ff6b57','#f4f1e8','#2f8f5b'];
+const pts=Array.from({length:90},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.4,vx:(Math.random()-.5)*4,vy:2+Math.random()*5,s:5+Math.random()*6,c:cols[Math.floor(Math.random()*cols.length)],r:Math.random()*6}));
+let f=0;
+function stepC(){
+ctx.clearRect(0,0,cv.width,cv.height);
+pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s);ctx.restore()});
+if(++f<130)requestAnimationFrame(stepC);else cv.style.display='none';
+}
+requestAnimationFrame(stepC);
+}
+$('#lv-boom').onclick=celebrate;
 $('#cadd').onclick=()=>{const[a,b,c,d]=$('#code').value.split('|');if(SEC.includes(a)&&b&&+c>=0&&d){addE({sec:a,n:b,s:+c,t:d});$('#code').value='';lb()}else alert('Code looks wrong. It should look like 8A|TeamName|820|22.4')};
 $('#hon').onchange=e=>{hintsOn=e.target.checked;render()};
 $('#lc').onclick=async()=>{if(FBX){try{await FBX.clear()}catch(_){}}else{try{localStorage.removeItem('rcl')}catch(_){}}lb()};
